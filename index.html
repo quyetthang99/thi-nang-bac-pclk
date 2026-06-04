@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống Ôn Thi Nâng Bậc PCLK</title>
+    <style>
+        /* Reset CSS cơ bản */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f7fd; /* Màu nền xanh nhạt giống ảnh */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: #333;
+        }
+
+        .card {
+            background-color: #ffffff;
+            padding: 40px 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #0284c7; /* Màu xanh đậm cho tiêu đề */
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-style: italic;
+            font-size: 14px;
+            margin-bottom: 35px;
+        }
+
+        /* Nút bấm chung */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            margin-bottom: 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.1s ease, opacity 0.2s ease;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn:active {
+            transform: scale(0.98); /* Hiệu ứng nhấn nút */
+        }
+
+        /* Màu sắc từng nút */
+        .btn-study {
+            background-color: #38bdf8; /* Xanh dương nhạt */
+        }
+
+        .btn-search {
+            background-color: #14b8a6; /* Xanh ngọc */
+        }
+
+        /* Vùng hiển thị nội dung (ẩn mặc định, dùng để load JS sau này) */
+        #content-area {
+            display: none;
+            margin-top: 20px;
+            text-align: left;
+            padding: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card" id="main-menu">
+        <h1>Thi trắc nghiệm An toàn PCLK 2026</h1>
+        <p class="subtitle">Design by Quyết Thắng - Đội QLKV Văn Bàn - 0976297555</p>
+
+        <button class="btn btn-study" onclick="openStudyMode()">📖 Chế độ Học Tập (Xem toàn bộ đề)</button>
+        <button class="btn btn-search" onclick="openSearchMode()">🔍 Tìm Kiếm Câu Hỏi</button>
+    </div>
+
+    <div class="card" id="content-area">
+        <button onclick="backToMenu()" style="margin-bottom: 15px; padding: 8px 12px; cursor: pointer;">⬅ Quay lại</button>
+        <h2 id="content-title"></h2>
+        <div id="app-content" style="margin-top: 15px;">
+            </div>
+    </div>
+
+    <script>
+        // Biến toàn cục để lưu trữ dữ liệu từ file JSON
+        let questionsData = [];
+
+        // 1. Fetch dữ liệu từ file data.json cùng thư mục khi trang vừa tải xong
+        document.addEventListener("DOMContentLoaded", async () => {
+            try {
+                // Đảm bảo bạn có file data.json nằm cùng cấp với file index.html trên Github
+                const response = await fetch('./data.json'); 
+                if (response.ok) {
+                    questionsData = await response.json();
+                    console.log("Đã tải dữ liệu thành công:", questionsData);
+                } else {
+                    console.error("Không tìm thấy file data.json. Lỗi:", response.status);
+                }
+            } catch (error) {
+                console.error("Lỗi khi đọc file JSON:", error);
+            }
+        });
+
+        // 2. Các hàm điều khiển giao diện
+        const mainMenu = document.getElementById('main-menu');
+        const contentArea = document.getElementById('content-area');
+        const contentTitle = document.getElementById('content-title');
+        const appContent = document.getElementById('app-content');
+
+        function openStudyMode() {
+            if (questionsData.length === 0) {
+                alert("Dữ liệu đang được tải hoặc không tìm thấy file data.json!");
+                return;
+            }
+            mainMenu.style.display = 'none';
+            contentArea.style.display = 'block';
+            contentTitle.innerText = "Chế độ Học Tập";
+            
+            // Render logic học tập của bạn vào appContent
+            appContent.innerHTML = `<p>Đã tải ${questionsData.length} câu hỏi. Hãy code thêm logic hiển thị danh sách tại đây.</p>`;
+        }
+
+        function openSearchMode() {
+            if (questionsData.length === 0) {
+                alert("Dữ liệu đang được tải hoặc không tìm thấy file data.json!");
+                return;
+            }
+            mainMenu.style.display = 'none';
+            contentArea.style.display = 'block';
+            contentTitle.innerText = "Tìm Kiếm Câu Hỏi";
+
+            // Render logic tìm kiếm của bạn vào appContent
+            appContent.innerHTML = `
+                <input type="text" placeholder="Nhập từ khóa câu hỏi..." style="width: 100%; padding: 10px; margin-bottom: 10px;">
+                <p>Hãy code thêm logic lọc mảng questionsData tại đây.</p>
+            `;
+        }
+
+        function backToMenu() {
+            contentArea.style.display = 'none';
+            mainMenu.style.display = 'block';
+            appContent.innerHTML = ''; // Xóa nội dung cũ
+        }
+    </script>
+</body>
+</html>
