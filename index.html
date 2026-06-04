@@ -3,167 +3,300 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hệ thống Ôn Thi Nâng Bậc PCLK</title>
+    <title>Hệ thống Ôn Thi An Toàn PCLK 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        /* Reset CSS cơ bản */
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
+        /* 1. THIẾT LẬP CƠ BẢN */
+        * { box-sizing: border-box; }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f0f7fd; /* Màu nền xanh nhạt giống ảnh */
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            background-color: #e2e8f0;
+            display: grid;
+            gap: 20px;
+            grid-template-columns: 1fr;
+            margin: 0;
+            min-height: 100vh;
+            place-items: center;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        /* Container chính */
+        .slide-container {
+            width: 100%;
+            max-width: 1280px;
             height: 100vh;
-            color: #333;
-        }
-
-        .card {
-            background-color: #ffffff;
-            padding: 40px 30px;
+            max-height: 720px;
+            background-color: #f3f0df; 
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            position: relative;
+            display: none; 
+            flex-direction: column;
+            padding: 60px;
             border-radius: 12px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-            width: 100%;
-            max-width: 600px;
-            text-align: center;
         }
 
-        h1 {
-            color: #0284c7; /* Màu xanh đậm cho tiêu đề */
-            font-size: 26px;
-            margin-bottom: 8px;
+        .slide-container.active { display: flex; }
+
+        /* 2. TYPOGRAPHY & COLORS */
+        h1, h2, h3 { 
+            font-family: 'Merriweather', serif; 
+            color: #005088; 
+            margin: 0;
         }
 
-        .subtitle {
-            color: #64748b;
-            font-style: italic;
-            font-size: 14px;
-            margin-bottom: 35px;
+        .slide-title {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #005088;
+            padding-bottom: 10px;
+            max-width: 100%;
         }
 
-        /* Nút bấm chung */
-        .btn {
-            display: block;
-            width: 100%;
-            padding: 16px;
-            margin-bottom: 16px;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 600;
+        p, li { font-size: 18px; color: #334155; line-height: 1.6; }
+
+        /* 3. APP LOGIC STYLING */
+        /* Nút điều hướng */
+        .nav-btn {
+            background-color: #005088;
             color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 500;
             cursor: pointer;
-            transition: transform 0.1s ease, opacity 0.2s ease;
+            transition: background 0.2s, transform 0.1s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: fit-content;
         }
 
-        .btn:hover {
-            opacity: 0.9;
-        }
+        .nav-btn:hover { background-color: #003d66; }
+        .nav-btn:active { transform: scale(0.98); }
 
-        .btn:active {
-            transform: scale(0.98); /* Hiệu ứng nhấn nút */
-        }
-
-        /* Màu sắc từng nút */
-        .btn-study {
-            background-color: #38bdf8; /* Xanh dương nhạt */
-        }
-
-        .btn-search {
-            background-color: #14b8a6; /* Xanh ngọc */
-        }
-
-        /* Vùng hiển thị nội dung (ẩn mặc định, dùng để load JS sau này) */
-        #content-area {
-            display: none;
+        /* Danh sách câu hỏi cuộn */
+        .scroll-area {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-right: 20px;
             margin-top: 20px;
-            text-align: left;
-            padding: 20px;
-            border-top: 1px solid #e2e8f0;
+        }
+
+        /* Tinh chỉnh scrollbar */
+        .scroll-area::-webkit-scrollbar { width: 8px; }
+        .scroll-area::-webkit-scrollbar-track { background: #e5e7eb; border-radius: 4px; }
+        .scroll-area::-webkit-scrollbar-thumb { background: #005088; border-radius: 4px; }
+
+        .question-card {
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .q-text { font-weight: 700; color: #005088; margin-bottom: 15px; font-size: 20px; }
+        .opt-list { list-style: none; padding: 0; }
+        .opt-item { 
+            padding: 12px 15px; 
+            margin: 8px 0; 
+            border-radius: 6px; 
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+        }
+        
+        /* Highlight đáp án đúng mặc định (index 0) */
+        .opt-correct { 
+            background-color: #d1fae5; 
+            border-color: #10b981; 
+            color: #065f46;
+            font-weight: 600;
+        }
+
+        /* Ô tìm kiếm chuyên nghiệp */
+        .search-container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            margin-bottom: 10px;
+        }
+
+        #search-input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 18px;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        
+        #search-input:focus { border-color: #005088; }
+
+        .result-count {
+            font-size: 16px;
+            color: #64748b;
+            margin-bottom: 12px;
+            font-style: italic;
         }
     </style>
 </head>
 <body>
 
-    <div class="card" id="main-menu">
-        <h1>Thi trắc nghiệm An toàn PCLK 2026</h1>
-        <p class="subtitle">Design by Quyết Thắng - Đội QLKV Văn Bàn - 0976297555</p>
-
-        <button class="btn btn-study" onclick="openStudyMode()">📖 Chế độ Học Tập (Xem toàn bộ đề)</button>
-        <button class="btn btn-search" onclick="openSearchMode()">🔍 Tìm Kiếm Câu Hỏi</button>
+    <div class="slide-container active" id="slide-home">
+        <div style="margin: auto; text-align: center; max-width: 900px;">
+            <h1 style="font-size: 64px; line-height: 1.2; margin-bottom: 20px;">Hệ Thống Ôn Thi<br>An Toàn PCLK 2026</h1>
+            <p style="font-size: 22px; margin-bottom: 50px; color: #64748b;">
+                Giải pháp học tập tối ưu dành cho cán bộ công nhân viên.<br>
+                Thiết kế bởi Quyết Thắng - Đội QLKV Văn Bàn - 0976297555
+            </p>
+            
+            <div style="display: flex; gap: 20px; justify-content: center;">
+                <button class="nav-btn" onclick="showSlide('slide-study')">
+                    <i class="fa-solid fa-book-open"></i> CHẾ ĐỘ HỌC TẬP
+                </button>
+                <button class="nav-btn" style="background-color: #14b8a6;" onclick="showSlide('slide-search')">
+                    <i class="fa-solid fa-magnifying-glass"></i> TÌM KIẾM CÂU HỎI
+                </button>
+            </div>
+        </div>
     </div>
 
-    <div class="card" id="content-area">
-        <button onclick="backToMenu()" style="margin-bottom: 15px; padding: 8px 12px; cursor: pointer;">⬅ Quay lại</button>
-        <h2 id="content-title"></h2>
-        <div id="app-content" style="margin-top: 15px;">
+    <div class="slide-container" id="slide-study">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 class="slide-title">Toàn bộ ngân hàng câu hỏi</h2>
+            <button class="nav-btn" style="padding: 10px 20px; font-size: 16px;" onclick="showSlide('slide-home')">
+                <i class="fa-solid fa-arrow-left"></i> Quay về
+            </button>
+        </div>
+        
+        <div class="scroll-area" id="study-list">
+            <p style="text-align: center; margin-top: 100px; font-size: 20px;">Đang tải dữ liệu...</p>
+        </div>
+    </div>
+
+    <div class="slide-container" id="slide-search">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 class="slide-title">Tra cứu nhanh câu hỏi</h2>
+            <button class="nav-btn" style="padding: 10px 20px; font-size: 16px;" onclick="showSlide('slide-home')">
+                <i class="fa-solid fa-arrow-left"></i> Quay về
+            </button>
+        </div>
+
+        <div class="search-container">
+            <div class="result-count" id="search-count">Vui lòng nhập từ khóa để tìm kiếm...</div>
+            <input type="text" id="search-input" placeholder="Nhập nội dung câu hỏi hoặc đáp án cần tìm..." oninput="handleSearch()">
+        </div>
+
+        <div class="scroll-area" id="search-results">
             </div>
     </div>
 
     <script>
-        // Biến toàn cục để lưu trữ dữ liệu từ file JSON
+        // Khởi tạo biến lưu dữ liệu
         let questionsData = [];
 
-        // 1. Fetch dữ liệu từ file data.json cùng thư mục khi trang vừa tải xong
-        document.addEventListener("DOMContentLoaded", async () => {
+        // Fetch dữ liệu từ file data.json
+        async function loadData() {
             try {
-                // Đảm bảo bạn có file data.json nằm cùng cấp với file index.html trên Github
-                const response = await fetch('./data.json'); 
-                if (response.ok) {
-                    questionsData = await response.json();
-                    console.log("Đã tải dữ liệu thành công:", questionsData);
-                } else {
-                    console.error("Không tìm thấy file data.json. Lỗi:", response.status);
-                }
+                const response = await fetch('./data.json');
+                if (!response.ok) throw new Error("Không thể tải file data.json");
+                questionsData = await response.json();
+                renderStudyMode();
             } catch (error) {
-                console.error("Lỗi khi đọc file JSON:", error);
+                console.error("Lỗi:", error);
+                document.getElementById('study-list').innerHTML = `
+                    <div style="text-align:center; color: #ef4444; margin-top: 50px;">
+                        <h3>Lỗi tải dữ liệu!</h3>
+                        <p>Không tìm thấy file <b>data.json</b>. Vui lòng đảm bảo file này nằm cùng thư mục với <b>index.html</b>.</p>
+                    </div>`;
             }
-        });
+        }
 
-        // 2. Các hàm điều khiển giao diện
-        const mainMenu = document.getElementById('main-menu');
-        const contentArea = document.getElementById('content-area');
-        const contentTitle = document.getElementById('content-title');
-        const appContent = document.getElementById('app-content');
-
-        function openStudyMode() {
-            if (questionsData.length === 0) {
-                alert("Dữ liệu đang được tải hoặc không tìm thấy file data.json!");
-                return;
-            }
-            mainMenu.style.display = 'none';
-            contentArea.style.display = 'block';
-            contentTitle.innerText = "Chế độ Học Tập";
+        // Chuyển đổi giữa các Slide
+        function showSlide(slideId) {
+            document.querySelectorAll('.slide-container').forEach(s => s.classList.remove('active'));
+            document.getElementById(slideId).classList.add('active');
             
-            // Render logic học tập của bạn vào appContent
-            appContent.innerHTML = `<p>Đã tải ${questionsData.length} câu hỏi. Hãy code thêm logic hiển thị danh sách tại đây.</p>`;
+            // Focus vào ô input nếu mở slide tìm kiếm
+            if(slideId === 'slide-search') {
+                setTimeout(() => document.getElementById('search-input').focus(), 100);
+            }
         }
 
-        function openSearchMode() {
-            if (questionsData.length === 0) {
-                alert("Dữ liệu đang được tải hoặc không tìm thấy file data.json!");
+        // Tạo giao diện cho toàn bộ câu hỏi (Chế độ học tập)
+        function renderStudyMode() {
+            const container = document.getElementById('study-list');
+            if (questionsData.length === 0) return;
+
+            container.innerHTML = questionsData.map((q, index) => `
+                <div class="question-card">
+                    <div class="q-text">Câu ${index + 1}: ${q.question}</div>
+                    <ul class="opt-list">
+                        ${q.options.map((opt, i) => `
+                            <li class="opt-item ${i === q.correctAnswer ? 'opt-correct' : ''}">
+                                <b>${String.fromCharCode(65 + i)}.</b> ${opt}
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `).join('');
+            
+            // Cập nhật số lượng câu hỏi bên tab tìm kiếm
+            document.getElementById('search-count').innerText = `Vui lòng nhập từ khóa để tìm kiếm trong ${questionsData.length} câu hỏi`;
+        }
+
+        // Xử lý logic tìm kiếm realtime
+        function handleSearch() {
+            const keyword = document.getElementById('search-input').value.toLowerCase().trim();
+            const resultsContainer = document.getElementById('search-results');
+            const countLabel = document.getElementById('search-count');
+
+            // Xóa dấu tiếng Việt để tìm kiếm dễ hơn (tùy chọn)
+            const removeAccents = (str) => str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const searchKey = removeAccents(keyword);
+
+            if (keyword === "") {
+                resultsContainer.innerHTML = "";
+                countLabel.innerText = `Vui lòng nhập từ khóa để tìm kiếm trong ${questionsData.length} câu hỏi`;
                 return;
             }
-            mainMenu.style.display = 'none';
-            contentArea.style.display = 'block';
-            contentTitle.innerText = "Tìm Kiếm Câu Hỏi";
 
-            // Render logic tìm kiếm của bạn vào appContent
-            appContent.innerHTML = `
-                <input type="text" placeholder="Nhập từ khóa câu hỏi..." style="width: 100%; padding: 10px; margin-bottom: 10px;">
-                <p>Hãy code thêm logic lọc mảng questionsData tại đây.</p>
-            `;
+            // Lọc câu hỏi có chứa từ khóa (ở câu hỏi hoặc đáp án)
+            const filtered = questionsData.filter(q => {
+                const qText = removeAccents(q.question.toLowerCase());
+                const matchQ = qText.includes(searchKey);
+                const matchOpt = q.options.some(opt => removeAccents(opt.toLowerCase()).includes(searchKey));
+                return matchQ || matchOpt;
+            });
+
+            // Hiển thị số lượng kết quả
+            countLabel.innerHTML = `Tìm thấy <strong>${filtered.length}</strong> kết quả khớp với từ khóa.`;
+
+            // Render kết quả
+            resultsContainer.innerHTML = filtered.map((q, index) => `
+                <div class="question-card">
+                    <div class="q-text">${q.question}</div>
+                    <ul class="opt-list">
+                        ${q.options.map((opt, i) => `
+                            <li class="opt-item ${i === q.correctAnswer ? 'opt-correct' : ''}">
+                                <b>${String.fromCharCode(65 + i)}.</b> ${opt}
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `).join('');
         }
 
-        function backToMenu() {
-            contentArea.style.display = 'none';
-            mainMenu.style.display = 'block';
-            appContent.innerHTML = ''; // Xóa nội dung cũ
-        }
+        // Chạy hàm loadData khi trang web tải xong
+        window.onload = loadData;
     </script>
 </body>
 </html>
