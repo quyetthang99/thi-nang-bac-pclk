@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Thi nâng bậc</title>
+    <title>Hệ thống Ôn Thi An Toàn PCLK 2026</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        /* 1. THIẾT LẬP CƠ BẢN */
+        /* 1. THIẾT LẬP CƠ BẢN VÀ GIAO DIỆN MÁY TÍNH */
         * { box-sizing: border-box; }
         body {
             background-color: #e2e8f0;
@@ -34,32 +34,42 @@
             position: relative;
             display: none; 
             flex-direction: column;
-            padding: 60px;
+            padding: 50px 60px;
             border-radius: 12px;
         }
 
         .slide-container.active { display: flex; }
 
-        /* 2. TYPOGRAPHY & COLORS */
-        h1, h2, h3 { 
+        /* Tiêu đề chính màn hình Home */
+        .main-title {
             font-family: 'Merriweather', serif; 
             color: #005088; 
-            margin: 0;
+            margin: 0 0 20px 0;
+            font-size: 64px; 
+            line-height: 1.2;
+        }
+
+        /* Thanh tiêu đề của trang con */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #005088;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
         }
 
         .slide-title {
+            font-family: 'Merriweather', serif; 
+            color: #005088;
             font-size: 36px;
             font-weight: 700;
-            margin-bottom: 20px;
-            border-bottom: 3px solid #005088;
-            padding-bottom: 10px;
-            max-width: 100%;
+            margin: 0;
         }
 
         p, li { font-size: 18px; color: #334155; line-height: 1.6; }
 
-        /* 3. APP LOGIC STYLING */
-        /* Nút điều hướng */
+        /* Nút bấm điều hướng */
         .nav-btn {
             background-color: #005088;
             color: white;
@@ -83,15 +93,15 @@
         .scroll-area {
             flex-grow: 1;
             overflow-y: auto;
-            padding-right: 20px;
-            margin-top: 20px;
+            padding-right: 15px;
+            margin-top: 10px;
         }
 
-        /* Tinh chỉnh scrollbar */
         .scroll-area::-webkit-scrollbar { width: 8px; }
         .scroll-area::-webkit-scrollbar-track { background: #e5e7eb; border-radius: 4px; }
         .scroll-area::-webkit-scrollbar-thumb { background: #005088; border-radius: 4px; }
 
+        /* Thẻ câu hỏi */
         .question-card {
             background: white;
             border: 1px solid #cbd5e1;
@@ -101,8 +111,15 @@
             box-shadow: 0 2px 4px rgba(0,0,0,0.05);
         }
 
-        .q-text { font-weight: 700; color: #005088; margin-bottom: 15px; font-size: 20px; }
-        .opt-list { list-style: none; padding: 0; }
+        .q-text { 
+            font-weight: 700; 
+            color: #005088; 
+            margin-bottom: 15px; 
+            font-size: 20px; 
+            line-height: 1.5;
+        }
+        
+        .opt-list { list-style: none; padding: 0; margin: 0; }
         .opt-item { 
             padding: 12px 15px; 
             margin: 8px 0; 
@@ -111,7 +128,7 @@
             background-color: #f8fafc;
         }
         
-        /* Highlight đáp án đúng mặc định (index 0) */
+        /* Tô màu xanh đáp án đúng mặc định */
         .opt-correct { 
             background-color: #d1fae5; 
             border-color: #10b981; 
@@ -119,13 +136,13 @@
             font-weight: 600;
         }
 
-        /* Ô tìm kiếm chuyên nghiệp */
+        /* Vùng tìm kiếm câu hỏi */
         .search-container {
             background: white;
             padding: 25px;
             border-radius: 12px;
             box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
-            margin-bottom: 10px;
+            margin-bottom: 15px;
         }
 
         #search-input {
@@ -146,19 +163,109 @@
             margin-bottom: 12px;
             font-style: italic;
         }
+
+        /* 2. TỐI ƯU HÓA HIỂN THỊ TRÊN ĐIỆN THOẠI (MEDIA QUERY) */
+        @media (max-width: 768px) {
+            body {
+                background-color: #f3f0df; /* Đồng nhất màu nền trên điện thoại */
+            }
+
+            .slide-container {
+                height: 100vh;
+                max-height: none; /* Mở rộng toàn bộ chiều cao màn hình điện thoại */
+                padding: 20px 15px; /* Giảm khoảng trống viền cực đại */
+                border-radius: 0;
+                box-shadow: none;
+            }
+
+            /* Điều chỉnh màn hình Home di động */
+            .main-title {
+                font-size: 32px; /* Thu nhỏ tiêu đề chính */
+                line-height: 1.3;
+                margin-top: 40px;
+                margin-bottom: 15px;
+            }
+
+            #slide-home p {
+                font-size: 16px;
+                margin-bottom: 40px;
+            }
+
+            .home-btn-group {
+                flex-direction: column; /* Xếp chồng 2 nút chức năng thành hàng dọc */
+                gap: 15px !important;
+                width: 100%;
+            }
+
+            .nav-btn {
+                width: 100%; /* Nút bấm trải dài hết chiều ngang điện thoại */
+                justify-content: center;
+                padding: 16px;
+                font-size: 17px;
+            }
+
+            /* Điều chỉnh các trang con di động */
+            .page-header {
+                padding-bottom: 8px;
+                margin-bottom: 15px;
+                gap: 10px;
+            }
+
+            .slide-title {
+                font-size: 20px; /* Hạ cỡ chữ tiêu đề trang con */
+            }
+
+            .page-header .nav-btn {
+                width: auto;
+                padding: 8px 14px;
+                font-size: 14px;
+                border-radius: 6px;
+            }
+
+            /* TỐI ƯU KHU VỰC CÂU HỎI TRÊN DI ĐỘNG */
+            .question-card {
+                padding: 16px; /* Thu hẹp viền thẻ câu hỏi */
+                margin-bottom: 15px;
+            }
+
+            .q-text {
+                font-size: 21px; /* TĂNG CỠ CHỮ CÂU HỎI TRÊN ĐIỆN THOẠI */
+                line-height: 1.4;
+                margin-bottom: 12px;
+            }
+
+            .opt-item {
+                padding: 10px 12px;
+                font-size: 16px; /* Giữ kích cỡ đáp án vừa vặn */
+                margin: 6px 0;
+            }
+
+            .search-container {
+                padding: 15px;
+            }
+
+            #search-input {
+                padding: 12px 15px;
+                font-size: 16px;
+            }
+            
+            .scroll-area {
+                padding-right: 5px; /* Tận dụng tối đa bề ngang */
+            }
+        }
     </style>
 </head>
 <body>
 
     <div class="slide-container active" id="slide-home">
-        <div style="margin: auto; text-align: center; max-width: 900px;">
-            <h1 style="font-size: 64px; line-height: 1.2; margin-bottom: 20px;">CẨM NANG<br>THI NÂNG BẬC</h1>
-            <p style="font-size: 22px; margin-bottom: 50px; color: #64748b;">
+        <div style="margin: auto; text-align: center; width: 100%; max-width: 900px;">
+            <h1 class="main-title">Hệ Thống Ôn Thi<br>An Toàn PCLK 2026</h1>
+            <p style="color: #64748b;">
                 Giải pháp học tập tối ưu dành cho cán bộ công nhân viên.<br>
-                by Quyết Thắng - Đl Văn Bàn - 0976297555
+                Thiết kế bởi Quyết Thắng - Đội QLKV Văn Bàn - 0976297555
             </p>
             
-            <div style="display: flex; gap: 20px; justify-content: center;">
+            <div class="home-btn-group" style="display: flex; gap: 20px; justify-content: center; margin-top: 30px;">
                 <button class="nav-btn" onclick="showSlide('slide-study')">
                     <i class="fa-solid fa-book-open"></i> CHẾ ĐỘ HỌC TẬP
                 </button>
@@ -170,9 +277,9 @@
     </div>
 
     <div class="slide-container" id="slide-study">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-            <h2 class="slide-title">Toàn bộ câu hỏi</h2>
-            <button class="nav-btn" style="padding: 10px 20px; font-size: 16px;" onclick="showSlide('slide-home')">
+        <div class="page-header">
+            <h2 class="slide-title">Ngân hàng câu hỏi</h2>
+            <button class="nav-btn" onclick="showSlide('slide-home')">
                 <i class="fa-solid fa-arrow-left"></i> Quay về
             </button>
         </div>
@@ -183,9 +290,9 @@
     </div>
 
     <div class="slide-container" id="slide-search">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="page-header">
             <h2 class="slide-title">Tra cứu nhanh câu hỏi</h2>
-            <button class="nav-btn" style="padding: 10px 20px; font-size: 16px;" onclick="showSlide('slide-home')">
+            <button class="nav-btn" onclick="showSlide('slide-home')">
                 <i class="fa-solid fa-arrow-left"></i> Quay về
             </button>
         </div>
@@ -200,10 +307,9 @@
     </div>
 
     <script>
-        // Khởi tạo biến lưu dữ liệu
         let questionsData = [];
 
-        // Fetch dữ liệu từ file data.json
+        // Đọc tệp dữ liệu data.json
         async function loadData() {
             try {
                 const response = await fetch('./data.json');
@@ -213,25 +319,24 @@
             } catch (error) {
                 console.error("Lỗi:", error);
                 document.getElementById('study-list').innerHTML = `
-                    <div style="text-align:center; color: #ef4444; margin-top: 50px;">
+                    <div style="text-align:center; color: #ef4444; margin-top: 50px; padding: 20px;">
                         <h3>Lỗi tải dữ liệu!</h3>
-                        <p>Không tìm thấy file <b>data.json</b>. Vui lòng đảm bảo file này nằm cùng thư mục với <b>index.html</b>.</p>
+                        <p>Không tìm thấy file <b>data.json</b> cùng cấp với tệp <b>index.html</b>.</p>
                     </div>`;
             }
         }
 
-        // Chuyển đổi giữa các Slide
+        // Chuyển đổi trạng thái Slide hiển thị
         function showSlide(slideId) {
             document.querySelectorAll('.slide-container').forEach(s => s.classList.remove('active'));
             document.getElementById(slideId).classList.add('active');
             
-            // Focus vào ô input nếu mở slide tìm kiếm
             if(slideId === 'slide-search') {
                 setTimeout(() => document.getElementById('search-input').focus(), 100);
             }
         }
 
-        // Tạo giao diện cho toàn bộ câu hỏi (Chế độ học tập)
+        // Hiển thị toàn bộ câu hỏi (Học tập)
         function renderStudyMode() {
             const container = document.getElementById('study-list');
             if (questionsData.length === 0) return;
@@ -249,27 +354,24 @@
                 </div>
             `).join('');
             
-            // Cập nhật số lượng câu hỏi bên tab tìm kiếm
-            document.getElementById('search-count').innerText = `Vui lòng nhập từ khóa để tìm kiếm trong ${questionsData.length} câu hỏi`;
+            document.getElementById('search-count').innerText = `Nhập từ khóa tra cứu trong cấu trúc ${questionsData.length} câu hỏi`;
         }
 
-        // Xử lý logic tìm kiếm realtime
+        // Tìm kiếm thời gian thực (Realtime Search)
         function handleSearch() {
             const keyword = document.getElementById('search-input').value.toLowerCase().trim();
             const resultsContainer = document.getElementById('search-results');
             const countLabel = document.getElementById('search-count');
 
-            // Xóa dấu tiếng Việt để tìm kiếm dễ hơn (tùy chọn)
             const removeAccents = (str) => str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
             const searchKey = removeAccents(keyword);
 
             if (keyword === "") {
                 resultsContainer.innerHTML = "";
-                countLabel.innerText = `Vui lòng nhập từ khóa để tìm kiếm trong ${questionsData.length} câu hỏi`;
+                countLabel.innerText = `Nhập từ khóa tra cứu trong cấu trúc ${questionsData.length} câu hỏi`;
                 return;
             }
 
-            // Lọc câu hỏi có chứa từ khóa (ở câu hỏi hoặc đáp án)
             const filtered = questionsData.filter(q => {
                 const qText = removeAccents(q.question.toLowerCase());
                 const matchQ = qText.includes(searchKey);
@@ -277,10 +379,8 @@
                 return matchQ || matchOpt;
             });
 
-            // Hiển thị số lượng kết quả
-            countLabel.innerHTML = `Tìm thấy <strong>${filtered.length}</strong> kết quả khớp với từ khóa.`;
+            countLabel.innerHTML = `Tìm thấy <strong>${filtered.length}</strong> kết quả phù hợp.`;
 
-            // Render kết quả
             resultsContainer.innerHTML = filtered.map((q, index) => `
                 <div class="question-card">
                     <div class="q-text">${q.question}</div>
@@ -295,7 +395,6 @@
             `).join('');
         }
 
-        // Chạy hàm loadData khi trang web tải xong
         window.onload = loadData;
     </script>
 </body>
